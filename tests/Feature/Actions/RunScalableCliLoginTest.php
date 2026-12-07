@@ -135,4 +135,23 @@ class RunScalableCliLoginTest extends TestCase
         $this->assertSame(ScalableLoginState::FAILED, $snapshot['status']);
         $this->assertNull($snapshot['url']);
     }
+
+    public function test_login_points_the_cli_at_the_config_under_home(): void
+    {
+        Process::fake([
+            '*login*' => Process::result(self::LOGIN_OUTPUT),
+            '*whoami*' => Process::result($this->whoamiOk()),
+        ]);
+        $home = getenv('HOME');
+        putenv('HOME=/home/appuser');
+
+        try {
+            app(RunScalableCliLogin::class)->run();
+        } finally {
+            putenv($home === false ? 'HOME' : 'HOME='.$home);
+        }
+
+        Process::assertRan(fn ($process): bool => $process->command === ['sc', 'login']
+            && $process->environment === ['XDG_CONFIG_HOME' => '/home/appuser/.config']);
+    }
 }

@@ -163,4 +163,21 @@ class ScalableCliClientTest extends TestCase
         $this->assertNull($page['next_cursor']);
         $this->assertSame([], $page['items']);
     }
+
+    public function test_every_invocation_points_the_cli_at_the_config_under_home(): void
+    {
+        // The FrankenPHP image exports XDG_CONFIG_HOME=/config; inherited, the CLI
+        // would miss the file-backed config.toml and die on the D-Bus keyring.
+        Process::fake(['*' => Process::result($this->envelope(['result' => []]))]);
+        $home = getenv('HOME');
+        putenv('HOME=/home/appuser');
+
+        try {
+            $this->client()->isLoggedIn();
+        } finally {
+            putenv($home === false ? 'HOME' : 'HOME='.$home);
+        }
+
+        Process::assertRan(fn ($process): bool => $process->environment === ['XDG_CONFIG_HOME' => '/home/appuser/.config']);
+    }
 }
