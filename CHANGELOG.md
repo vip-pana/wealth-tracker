@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.2](https://github.com/vip-pana/wealth-tracker/compare/v1.13.1...v1.13.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **prices:** carry wallet assets into the new month without rewriting past ones ([#132](https://github.com/vip-pana/wealth-tracker/issues/132)) ([b2b1b6e](https://github.com/vip-pana/wealth-tracker/commit/b2b1b6e9614d6054b751e26a44ec5c8169dc0a9c))
+
 ## [1.13.1](https://github.com/vip-pana/wealth-tracker/compare/v1.13.0...v1.13.1) (2026-12-07)
 
 
