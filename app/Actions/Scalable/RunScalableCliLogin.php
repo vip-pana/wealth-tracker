@@ -45,7 +45,9 @@ class RunScalableCliLogin extends Action
         $timeout = Config::integer('services.scalable.cli.login_timeout', 900);
 
         try {
-            $process = Process::timeout($timeout)->start([$binary, 'login']);
+            $process = Process::timeout($timeout)
+                ->env($this->cli->environment())
+                ->start([$binary, 'login']);
 
             // Always wait for the child even if capture throws, so a stray
             // `sc login` is reaped rather than left polling until its timeout.

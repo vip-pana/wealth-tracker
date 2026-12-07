@@ -257,6 +257,29 @@ class ScalableCliClient
     }
 
     /**
+     * Environment every `sc` invocation must run with.
+     *
+     * The CLI resolves its config dir as `$XDG_CONFIG_HOME/scalable-cli`, and the
+     * FrankenPHP base image sets `XDG_CONFIG_HOME=/config` for Caddy. Inherited
+     * as-is, the CLI misses the file-backed config.toml in the scalable-cli
+     * volume (under `$HOME/.config`), falls back to the OS keyring and dies on
+     * D-Bus — every sync and every login fail. Pinning it here rather than in
+     * the image keeps Caddy's own storage untouched.
+     *
+     * @return array<string, string>
+     */
+    public function environment(): array
+    {
+        $home = getenv('HOME');
+
+        if (! is_string($home) || $home === '') {
+            return [];
+        }
+
+        return ['XDG_CONFIG_HOME' => rtrim($home, '/').'/.config'];
+    }
+
+    /**
      * Remove the saved session via `logout --json`. Returns true if the CLI
      * cleared it. Forgets the cached isLoggedIn() result so the UI reflects the
      * change immediately rather than after the cache window.
@@ -287,7 +310,9 @@ class ScalableCliClient
         }
 
         try {
-            $result = Process::timeout($this->timeout)->run([$this->binary, ...self::COMMANDS[$command], ...$extraArgs]);
+            $result = Process::timeout($this->timeout)
+                ->env($this->environment())
+                ->run([$this->binary, ...self::COMMANDS[$command], ...$extraArgs]);
         } catch (\Throwable $e) {
             Log::warning('Scalable CLI invocation failed', ['command' => $command, 'message' => $e->getMessage()]);
 
