@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.1](https://github.com/vip-pana/wealth-tracker/compare/v1.13.0...v1.13.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **scalable:** point the CLI at its config under HOME, not FrankenPHP's /config ([#130](https://github.com/vip-pana/wealth-tracker/issues/130)) ([0852160](https://github.com/vip-pana/wealth-tracker/commit/08521603e64cbbe3628a3483b6df402fbb8336ef))
+
 ## [1.13.0](https://github.com/vip-pana/wealth-tracker/compare/v1.12.0...v1.13.0) (2026-11-02)
 
 
