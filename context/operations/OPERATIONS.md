@@ -30,7 +30,7 @@ No deploy pipeline. The quality gate has two forms:
 
 Dependency updates are automated by Dependabot (`.github/dependabot.yml`): weekly grouped PRs for composer, npm (pnpm-aware), and github-actions, all `chore(deps)`/`chore(ci)`.
 
-Releases are automated by release-please (`.github/workflows/release.yml`, config in `.release-please-config.json`, version tracked in `.release-please-manifest.json` + `version.txt`). It reads conventional commits on `main`, keeps a rolling release PR that bumps the version and updates `CHANGELOG.md`; merging that PR creates the git tag. Do not hand-edit `CHANGELOG.md` release sections or tag manually (current: `v1.0.0`).
+Releases are automated by release-please (`.github/workflows/release.yml`, config in `.release-please-config.json`, version tracked in `.release-please-manifest.json` + `version.txt`). It reads conventional commits on `main`, keeps a rolling release PR that bumps the version and updates `CHANGELOG.md`; merging that PR creates the git tag. `release.yml` enables auto-merge on the release PR, so it merges itself once CI passes and every change on `main` reaches production without a manual step; disable auto-merge on the open release PR to hold a release. Do not hand-edit `CHANGELOG.md` release sections or tag manually (current: `v1.0.0`).
 
 ## Deploy / self-hosting
 

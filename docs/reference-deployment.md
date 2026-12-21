@@ -126,7 +126,11 @@ settings are in `.env.example`, and the mechanism is in
 
 ## Unattended deploys
 
-Merging release-please's release PR is the whole deploy. Publishing the release
+Merging a change into `main` is the whole deploy. release-please opens or
+updates its release PR, and `release.yml` queues that PR to squash-merge itself
+as soon as the required checks pass (GitHub auto-merge, so "Allow auto-merge"
+must stay on in the repository settings). To hold a release back, turn off
+auto-merge on the open release PR. Publishing the release
 triggers `.github/workflows/deploy.yml`, which builds the image, pushes it to
 ghcr.io, and then calls `deploy-to-host.yml` to tell the machine to run it.
 
