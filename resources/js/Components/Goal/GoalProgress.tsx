@@ -110,6 +110,28 @@ export function GoalProgress({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:flex-1 lg:min-h-0">
                 <div className="flex flex-col gap-4 lg:min-h-0">
                 {profileCard}
+                {/* The server dropped the target because a category is named
+                    like a specific instrument. Say which one, or the card just
+                    disappears with nothing to explain it. */}
+                {goal.categoryAllocations.length === 0 && goal.macroAllocations.length === 0 && goal.blockedAllocationCategories.length > 0 && (
+                    <Card>
+                        <CardHeader className="pb-3">
+                            <CardTitle className="text-base">Composizione: attuale vs target</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-muted-foreground">
+                                La composizione target non è mostrata perché la categoria{' '}
+                                {goal.blockedAllocationCategories.map((name, i) => (
+                                    <span key={name}>
+                                        {i > 0 && ', '}
+                                        <span className="font-medium text-foreground">{name}</span>
+                                    </span>
+                                ))}{' '}
+                                ha il nome di uno strumento specifico. Rinominala con una classe di attivi (es. Crypto) per vedere il confronto.
+                            </p>
+                        </CardContent>
+                    </Card>
+                )}
                 {/* Allocation comparison */}
                 {(goal.categoryAllocations.length > 0 || goal.macroAllocations.length > 0) && (
                     <Card className="flex flex-col overflow-hidden lg:flex-1 lg:min-h-0">

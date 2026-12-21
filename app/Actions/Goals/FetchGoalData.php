@@ -81,7 +81,10 @@ class FetchGoalData extends Action
             // glide path for as long as the goal lives. All-or-nothing — the
             // weights sum to 100, so hiding one bucket would draw a target the
             // user cannot tell is incomplete. See AdvisorOutputFilter.
-            if ($this->namesInstrument($targetAllocation, $categories)) {
+            // The names that tripped it are passed along, so the page can say
+            // which category to rename instead of the comparison just vanishing.
+            $blockedCategories = $this->instrumentNames($targetAllocation, $categories);
+            if ($blockedCategories !== []) {
                 $targetAllocation = $targetAllocation->take(0);
             }
 
@@ -103,28 +106,33 @@ class FetchGoalData extends Action
 
             $milestones = $goal->milestones
                 ->sortBy('target_date')
-                ->map(fn ($m) => [
-                    'id' => $m->id,
-                    // Written by the advisor and kept on this page for good, so
-                    // they are screened on the way out as well — rows saved
-                    // before the firewall covered this path are in the database.
-                    'notes' => $this->screen($m->notes),
-                    'action' => $this->screen($m->action),
-                    'rationale' => $this->screen($m->rationale),
-                    'target_value' => $m->target_value,
-                    'target_date' => $m->target_date->format('Y-m-d'),
-                    // Same screening as the target above: a milestone whose
-                    // allocation weights a named instrument loses the whole
-                    // step's allocation, not the one bucket.
-                    'allocation' => $this->namesInstrument($m->categoryAllocations, $categories)
-                        ? []
-                        : $m->categoryAllocations
-                            ->map(fn ($a) => [
-                                'category_id' => $a->category_id,
-                                'percentage' => $a->percentage,
-                                'cap_amount' => $a->cap_amount,
-                            ])->values()->toArray(),
-                ])->values()->toArray();
+                ->map(function ($m) use ($categories, &$blockedCategories) {
+                    $blocked = $this->instrumentNames($m->categoryAllocations, $categories);
+                    $blockedCategories = array_merge($blockedCategories, $blocked);
+
+                    return [
+                        'id' => $m->id,
+                        // Written by the advisor and kept on this page for good, so
+                        // they are screened on the way out as well — rows saved
+                        // before the firewall covered this path are in the database.
+                        'notes' => $this->screen($m->notes),
+                        'action' => $this->screen($m->action),
+                        'rationale' => $this->screen($m->rationale),
+                        'target_value' => $m->target_value,
+                        'target_date' => $m->target_date->format('Y-m-d'),
+                        // Same screening as the target above: a milestone whose
+                        // allocation weights a named instrument loses the whole
+                        // step's allocation, not the one bucket.
+                        'allocation' => $blocked !== []
+                            ? []
+                            : $m->categoryAllocations
+                                ->map(fn ($a) => [
+                                    'category_id' => $a->category_id,
+                                    'percentage' => $a->percentage,
+                                    'cap_amount' => $a->cap_amount,
+                                ])->values()->toArray(),
+                    ];
+                })->values()->toArray();
 
             $goalData = [
                 'id' => $goal->id,
@@ -138,6 +146,7 @@ class FetchGoalData extends Action
                 'categoryAllocations' => $categoryAllocations,
                 'macroAllocations' => $macroAllocations,
                 'milestones' => $milestones,
+                'blockedAllocationCategories' => array_values(array_unique($blockedCategories)),
             ];
         }
 
@@ -179,14 +188,16 @@ class FetchGoalData extends Action
     }
 
     /**
-     * Whether any row of a target allocation weights a specific instrument.
+     * The category names in a target allocation that weight a specific
+     * instrument; empty when the allocation is by asset class only.
      * The rows carry a category id, so the names come from the collection the
      * page already loaded rather than from another query.
      *
      * @param  SupportCollection<int, GoalCategoryAllocation>  $rows
      * @param  SupportCollection<int, Category>  $categories
+     * @return list<string>
      */
-    private function namesInstrument(SupportCollection $rows, SupportCollection $categories): bool
+    private function instrumentNames(SupportCollection $rows, SupportCollection $categories): array
     {
         $names = [];
 
@@ -200,6 +211,6 @@ class FetchGoalData extends Action
             }
         }
 
-        return $this->filter->instrumentNames($names) !== [];
+        return $this->filter->instrumentNames($names);
     }
 }

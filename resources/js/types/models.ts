@@ -96,4 +96,7 @@ export interface Goal {
     categoryAllocations: GoalCategoryAllocation[];
     macroAllocations: GoalCategoryAllocation[];
     milestones: GoalMilestone[];
+    // Categories named like a specific instrument (e.g. "Bitcoin"): the server
+    // drops every target allocation that weights one, and lists them here.
+    blockedAllocationCategories: string[];
 }
