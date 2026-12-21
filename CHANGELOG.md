@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.3](https://github.com/vip-pana/wealth-tracker/compare/v1.13.2...v1.13.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **prices:** carry crypto held without a wallet address into the new month ([#134](https://github.com/vip-pana/wealth-tracker/issues/134)) ([9492cf1](https://github.com/vip-pana/wealth-tracker/commit/9492cf1412d865d56daee5f5ace0430caa01b56b))
+
 ## [1.13.2](https://github.com/vip-pana/wealth-tracker/compare/v1.13.1...v1.13.2) (2026-12-07)
 
 
