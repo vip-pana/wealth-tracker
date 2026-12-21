@@ -416,6 +416,38 @@ class StoreGoalFromAdvisorTest extends TestCase
         $this->assertSame(500000.0, (float) $data['goal']['milestones'][0]['target_value']);
     }
 
+    public function test_a_withheld_allocation_names_the_category_that_tripped_the_filter(): void
+    {
+        $azioni = Category::factory()->create(['name' => 'Azionario']);
+        $bitcoin = Category::factory()->create(['name' => 'Bitcoin']);
+        $goal = Goal::create(['name' => 'G', 'target_value' => 1000000, 'target_date' => '2099-01-01']);
+
+        foreach ([500000, 800000] as $i => $target) {
+            $milestone = $goal->milestones()->create(['notes' => 'Tappa', 'target_value' => $target, 'target_date' => (2080 + $i).'-01-01']);
+            foreach ([[$azioni->id, 95.0], [$bitcoin->id, 5.0]] as [$categoryId, $pct]) {
+                $goal->categoryAllocations()->create([
+                    'milestone_id' => $milestone->id, 'category_id' => $categoryId, 'macro_category' => null, 'percentage' => $pct,
+                ]);
+            }
+        }
+
+        $data = app(FetchGoalData::class)->run();
+
+        // Once, though both the current target and two steps carry it.
+        $this->assertSame(['Bitcoin'], $data['goal']['blockedAllocationCategories']);
+    }
+
+    public function test_an_allocation_by_asset_class_blocks_nothing(): void
+    {
+        $azioni = Category::factory()->create(['name' => 'Azionario']);
+        $goal = Goal::create(['name' => 'G', 'target_value' => 1000000, 'target_date' => '2099-01-01']);
+        $goal->categoryAllocations()->create(['category_id' => $azioni->id, 'macro_category' => null, 'percentage' => 100.0]);
+
+        $data = app(FetchGoalData::class)->run();
+
+        $this->assertSame([], $data['goal']['blockedAllocationCategories']);
+    }
+
     public function test_a_stored_allocation_by_asset_class_is_drawn_unchanged(): void
     {
         $azioni = Category::factory()->create(['name' => 'Azionario']);

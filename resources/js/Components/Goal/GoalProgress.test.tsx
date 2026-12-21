@@ -28,6 +28,7 @@ function makeGoal(over: Partial<Goal> = {}): Goal {
         categoryAllocations: [],
         macroAllocations: [],
         milestones: [],
+        blockedAllocationCategories: [],
         ...over,
     };
 }
@@ -140,5 +141,21 @@ describe('GoalProgress — milestones', () => {
     it('does not render the milestone card when there are none', () => {
         renderProgress({ goal: { milestones: [] } });
         expect(screen.queryByText('Milestone')).not.toBeInTheDocument();
+    });
+});
+
+describe('GoalProgress — allocation hidden by the instrument filter', () => {
+    it('names the category that hid the comparison', () => {
+        renderProgress({ goal: { blockedAllocationCategories: ['Bitcoin'] } });
+
+        expect(screen.getByText('Composizione: attuale vs target')).toBeInTheDocument();
+        expect(screen.getByText('Bitcoin')).toBeInTheDocument();
+        expect(document.body.textContent).toContain('ha il nome di uno strumento specifico');
+    });
+
+    it('shows nothing when no target exists and nothing was blocked', () => {
+        renderProgress();
+
+        expect(screen.queryByText('Composizione: attuale vs target')).not.toBeInTheDocument();
     });
 });
