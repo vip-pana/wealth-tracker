@@ -15,6 +15,7 @@ jobs:
       # Keeps a rolling "release" PR up to date from conventional commits on main.
       # Merging that PR bumps the version, updates CHANGELOG.md, and tags the release.
       - uses: googleapis/release-please-action@v5
+        id: release
         with:
           # A PAT (not the default GITHUB_TOKEN) so the release PR is authored by a
           # real user. PRs opened by github-actions[bot] are held as action_required
@@ -22,3 +23,16 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # Ship every change on main without a manual step: queue the release PR to
+      # squash-merge itself once the required checks pass. The merge is made with
+      # the PAT, so its push re-runs this workflow, which tags the release, and
+      # the published release then triggers deploy.yml (an event raised with the
+      # default GITHUB_TOKEN would trigger nothing). Needs "Allow auto-merge" on
+      # in the repository settings.
+      - name: Auto-merge the release PR
+        if: ${{ steps.release.outputs.pr }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          PR_JSON: ${{ steps.release.outputs.pr }}
+        run: gh pr merge "$(jq -r .number <<<"$PR_JSON")" --auto --squash --repo "$GITHUB_REPOSITORY"
